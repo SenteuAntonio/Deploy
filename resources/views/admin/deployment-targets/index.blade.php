@@ -140,6 +140,27 @@
                                     @elseif($target->discovered_host_fingerprint)
                                         <strong>Awaiting approval</strong>
                                         <div>{{ $target->discovered_host_fingerprint }}</div>
+
+                                        @if($target->status !== \App\Models\DeploymentTarget::STATUS_DISABLED)
+                                            <form method="POST"
+                                                  action="{{ route('admin.deployment-targets.approve-fingerprint', $target) }}"
+                                                  style="margin-top:10px"
+                                                  onsubmit="return confirm('Have you independently verified this fingerprint against the target server?');">
+                                                @csrf
+
+                                                <label style="display:block;font-size:11px;margin-bottom:8px">
+                                                    <input type="checkbox"
+                                                           name="confirm_fingerprint"
+                                                           value="1"
+                                                           required>
+                                                    I independently verified this fingerprint.
+                                                </label>
+
+                                                <button class="button" type="submit">
+                                                    Approve fingerprint
+                                                </button>
+                                            </form>
+                                        @endif
                                     @else
                                         Not discovered
                                     @endif

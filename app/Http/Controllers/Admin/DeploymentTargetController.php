@@ -108,4 +108,41 @@ class DeploymentTargetController extends Controller
         }
     }
 
+
+    public function approveFingerprint(
+        Request $request,
+        DeploymentTarget $deploymentTarget
+    ): RedirectResponse {
+        $request->validate([
+            'confirm_fingerprint' => ['required', 'accepted'],
+        ]);
+
+        if ($deploymentTarget->status === DeploymentTarget::STATUS_DISABLED) {
+            return redirect()
+                ->route('admin.deployment-targets.index')
+                ->with('error', 'This deployment target is disabled.');
+        }
+
+        $fingerprint = trim(
+            (string) $deploymentTarget->discovered_host_fingerprint
+        );
+
+        if (! preg_match('/^SHA256:[A-Za-z0-9+\\/]{43}$/D', $fingerprint)) {
+            return redirect()
+                ->route('admin.deployment-targets.index')
+                ->with('error', 'Discover a valid SSH fingerprint before approving.');
+        }
+
+        $deploymentTarget->forceFill([
+            'host_fingerprint' => $fingerprint,
+            'host_fingerprint_confirmed_at' => now(),
+            'status' => DeploymentTarget::STATUS_VERIFIED,
+            'last_check_error' => null,
+        ])->save();
+
+        return redirect()
+            ->route('admin.deployment-targets.index')
+            ->with('success', 'SSH host fingerprint approved successfully.');
+    }
+
 }

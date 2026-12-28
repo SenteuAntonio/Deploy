@@ -54,5 +54,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
         'discoverFingerprint',
     ])->name('admin.deployment-targets.discover-fingerprint');
 
+        Route::post('/admin/deployment-targets/{deploymentTarget}/approve-fingerprint', [
+            \App\Http\Controllers\Admin\DeploymentTargetController::class,
+            'approveFingerprint',
+        ])->name('admin.deployment-targets.approve-fingerprint');
+
     });
 });
